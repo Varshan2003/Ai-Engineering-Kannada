@@ -1,0 +1,4 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "github.copilot.inlineSuggest.enable": false
+}

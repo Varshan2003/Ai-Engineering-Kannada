@@ -7,7 +7,7 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 - **Local first.** Episodes run on your own computer with [Ollama](https://ollama.com), so there's no API key and no cost. From Episode 8 you can also use cloud models (Groq, AWS Bedrock) with the same code.
 - **Understand, then build.** After calling models directly from Python, you switch to **LangChain** early and use it for the rest of the course. Key ideas such as RAG, tool calling, the ReAct agent loop and LangGraph are explained from the ground up, so nothing feels like magic.
 - **Code with every episode.** Each episode folder has notes (`NOTES.md`) and small, runnable Python programs.
-- **Only current LangChain packages.** We use `langchain-core`, the official partner packages (`langchain-ollama`, `langchain-openai`, `langchain-groq`, `langchain-chroma`, `langchain-unstructured`, `langchain-text-splitters`), `langchain` v1 and LangGraph. We **don't** use `langchain-community` (being sunset) or `langchain-classic` (old chains and memory). Where those used to provide a ready-made class, we write the few lines ourselves. When an older tutorial shows a deprecated class, the episode names it and shows what replaced it.
+- **Only current LangChain packages.** We use `langchain-core`, the official partner packages (`langchain-ollama`, `langchain-openai`, `langchain-groq`, `langchain-chroma`, `langchain-qdrant`, `langchain-unstructured`, `langchain-text-splitters`), `langchain` v1 and LangGraph. We **don't** use `langchain-community` (being sunset) or `langchain-classic` (old chains and memory). Where those used to provide a ready-made class, we write the few lines ourselves. When an older tutorial shows a deprecated class, the episode names it and shows what replaced it.
 
 **What you need:** a laptop with 8 GB+ RAM, Python 3.10 or newer, and Ollama installed (setup is in [Episode 2](<Episode 2/NOTES.md>)). For Episode 8, a free Groq account and, optionally, an AWS account.
 
@@ -29,18 +29,19 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 | 10 | Document Loaders & Text Splitters | Loading and chunking text files, PDFs and web pages | ✅ Done |
 | 11 | Embeddings & Vector Stores | Search that understands meaning | ✅ Done |
 | 12 | RAG with LangChain | "Chat with your PDF" | ✅ Done |
-| 13 | Conversational RAG: Chat History & Memory | A PDF chatbot that understands follow-up questions | Next |
-| 14 | Advanced RAG | Hybrid search, re-ranking and query rewriting | Planned |
-| 15 | Tool Calling | A bot that uses a calculator and a weather tool | Planned |
-| 16 | What AI Agents Are: ReAct & the Agent Loop | An agent that thinks, acts and observes | Planned |
-| 17 | LangGraph Basics | Your first graph with state, nodes and edges | Planned |
-| 18 | LangGraph: Routing, Memory & Human-in-the-Loop | An agent that branches, remembers and asks for approval | Planned |
-| 19 | Agentic RAG | An agent that decides when to search your documents | Planned |
-| 20 | Multi-Agent Systems | A team of agents that work together | Planned |
-| 21 | MCP (Model Context Protocol) | Your own MCP server, used by an agent | Planned |
-| 22 | Deploying an AI App | Your RAG/agent app online with FastAPI + Streamlit or AWS | Planned |
-| 23 | Capstone Project 1 | A full agent app built from scratch | Planned |
-| 24 | Capstone Project 2 / AI Career Roadmap | A second project, or a "what next" finale | Planned |
+| 13 | Conversational RAG: Chat History & Memory | A PDF chatbot that understands follow-up questions | ✅ Done |
+| 14 | Advanced RAG | Hybrid search, re-ranking and query rewriting | ✅ Done |
+| 15 | AI Agents Explained | — (concept video) | Next |
+| 16 | Tool Calling | A bot that uses a calculator and a weather tool | Planned |
+| 17 | Building an Agent: ReAct & the Agent Loop | An agent that thinks, acts and observes | Planned |
+| 18 | LangGraph Basics | Your first graph with state, nodes and edges | Planned |
+| 19 | LangGraph: Routing, Memory & Human-in-the-Loop | An agent that branches, remembers and asks for approval | Planned |
+| 20 | Agentic RAG | An agent that decides when to search your documents | Planned |
+| 21 | Multi-Agent Systems | A team of agents that work together | Planned |
+| 22 | MCP (Model Context Protocol) | Your own MCP server, used by an agent | Planned |
+| 23 | Deploying an AI App | Your RAG/agent app online with FastAPI + Streamlit or AWS | Planned |
+| 24 | Capstone Project 1 | A full agent app built from scratch | Planned |
+| 25 | Capstone Project 2 / AI Career Roadmap | A second project, or a "what next" finale | Planned |
 
 ---
 
@@ -221,29 +222,49 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 - Memory that survives a restart: saving the history to a JSON file with `messages_to_dict()` / `messages_from_dict()`
 - **Citations:** keeping **page numbers** as metadata, showing them to the model, asking it to cite `[page 3]` after every fact, and reading them back with a regular expression
 - Cleaning up the Episode 12 code: building the vector store only once, sending only `page_content` as context, streaming, and `exit` / `history` / `clear` commands
-- **What about LangChain's memory classes?** `ConversationBufferMemory`, `create_history_aware_retriever` (`langchain-classic`), `RunnableWithMessageHistory` (deprecated) and the `langchain-community` chat-history stores come up in older tutorials. The modern way is **LangGraph persistence**, in Episode 18
+- **What about LangChain's memory classes?** `ConversationBufferMemory`, `create_history_aware_retriever` (`langchain-classic`), `RunnableWithMessageHistory` (deprecated) and the `langchain-community` chat-history stores come up in older tutorials. The modern way is **LangGraph persistence**, in Episode 19
 
 **Exercise:** have a 5-question conversation with the handbook where every question after the first uses "he", "she", "it" or "that".
 
-### Episode 14 — Advanced RAG
+### Episode 14 — Advanced RAG ✅
+📄 [Episode 14 notes](<Epsisode 14/NOTES.md>) · Programs: `advanced_rag.py`
+
 **Goal:** fix the common reasons RAG gives bad answers, the things most beginner tutorials skip.
 
-- Debugging RAG: checking **retrieval** first, before blaming the LLM
-- Using **metadata** (the page numbers from Episode 13, file name) and filtering on it with Chroma's `filter=`
-- **Stricter citations** with structured output (Episode 7): the exact quote + page for every fact, checked by your code (building on Episode 13's `[page 3]` citations)
-- **Hybrid search:** keyword search with `rank_bm25` + semantic search with Chroma, merged with **Reciprocal Rank Fusion**, written by hand in ~15 lines (the old `BM25Retriever` / `EnsembleRetriever` are in `langchain-community` / `langchain-classic`)
-- **Re-ranking:** retrieving many chunks, then keeping only the best few, with a local **cross-encoder** (`sentence-transformers`) or an LLM that scores each chunk with structured output
-- **Query rewriting (multi-query):** an LCEL chain that writes 3 versions of the question, searches with each and removes duplicates (replacing `MultiQueryRetriever`)
-- Working with Kannada and multilingual text: choosing an embedding model that supports it
+- Why semantic search alone misses exact names, ward numbers, codes and acronyms
+- **Dense vs sparse vectors:** embeddings for meaning, **BM25** for keywords
+- **Hybrid search** with **Qdrant** (`langchain-qdrant`) in local mode: `OllamaEmbeddings` + `FastEmbedSparse("Qdrant/bm25")` and `RetrievalMode.HYBRID`, no server needed
+- **Reciprocal Rank Fusion:** merging two ranked lists by position, not score (the old `BM25Retriever` / `EnsembleRetriever` are in `langchain-community` / `langchain-classic`)
+- **Two-stage retrieval:** fetch 25 candidates, then **re-rank** with a local **cross-encoder** (`sentence-transformers`, `ms-marco-MiniLM-L-6-v2`) and keep the best 4
+- Bi-encoder vs cross-encoder: why we need both
+- **Query rewriting** from Episode 13, and why it matters even more for keyword search
+- Keeping page numbers as metadata for `[page 3]` citations
+- **Debugging RAG:** checking the rewrite, then the candidates, then the re-ranked chunks, before blaming the LLM
+- Kannada and multilingual questions: which steps cope and which don't
 
-**Programs:** `rag_with_citations.py`, `hybrid_search.py`, `reranking.py`, `multi_query.py`
-**Exercise:** find a question the Episode 12 bot gets wrong, and fix it using one of these techniques.
+**Exercise:** find a question the Episode 12 bot gets wrong, and fix it by switching between `DENSE`, `SPARSE` and `HYBRID` modes and turning re-ranking on and off.
 
 ---
 
 ## Module 6 — Tools and Agents
 
-### Episode 15 — Tool Calling (Function Calling)
+### Episode 15 — AI Agents Explained
+**Goal:** understand what an AI agent is, and how it differs from everything we've built so far, before writing any agent code.
+
+- From chatbot to RAG to agent: in Episodes 12–14 *we* fixed every step (rewrite → search → re-rank → answer); in an agent, **the LLM decides the steps**
+- What an **agent** is: an LLM + **tools** + a **loop** + **memory**, working towards a goal
+- Chains vs agents: a fixed path vs the model choosing the path, and when a chain is the better choice
+- **Tools:** how a model that can only write text can still search, calculate or send an email (a preview of Episode 16)
+- The **ReAct** pattern: **Thought → Action → Observation**, repeated until a **Final Answer**, walked through on a hospital example
+- Planning, memory (short-term and long-term), and reflection
+- Levels of autonomy: from a single tool call to fully autonomous agents
+- Real-world agents: coding assistants, customer support, research and browser agents
+- Where agents go wrong: infinite loops, wrong tools, high cost, prompt injection, and why humans stay in the loop
+- The road map for the rest of the course: tool calling → the agent loop by hand → LangGraph → agentic RAG → multi-agent → MCP
+
+**Exercise:** pick a task you do every week and write it out as Thought → Action → Observation steps. Which tools would an agent need?
+
+### Episode 16 — Tool Calling (Function Calling)
 **Goal:** let the model call your Python functions. This is the link between LLMs and agents.
 
 - Why LLMs can't do live math, dates or web lookups on their own
@@ -256,13 +277,12 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Programs:** `01_calculator_tool.py`, `02_multi_tool_bot.py`
 **Exercise:** add a `get_current_time(city)` tool to your LangChain chatbot.
 
-### Episode 16 — What AI Agents Are: ReAct & the Agent Loop
-**Goal:** understand how an AI agent works by writing one in about 100 lines of Python.
+### Episode 17 — Building an Agent: ReAct & the Agent Loop
+**Goal:** turn the ideas from Episode 15 into code by writing an agent in about 100 lines of Python.
 
-- What an **agent** is: an LLM in a loop that decides which tool to use next
-- Chains vs agents: a fixed path vs the model choosing the path
-- The **ReAct** pattern: **Thought → Action → Observation**, repeated until the agent reaches a **Final Answer**
-- Writing the agent loop by hand using tool calling (Episode 15)
+- Recap: an **agent** is an LLM in a loop that decides which tool to use next (Episode 15)
+- The **ReAct** pattern in code: **Thought → Action → Observation**, repeated until the agent reaches a **Final Answer**
+- Writing the agent loop by hand using tool calling (Episode 16)
 - Safety limits: maximum steps, handling errors, avoiding infinite loops
 
 **Programs:** `react_agent.py`
@@ -272,20 +292,20 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 ## Module 7 — LangGraph
 
-### Episode 17 — LangGraph Basics
+### Episode 18 — LangGraph Basics
 **Goal:** learn LangGraph, the industry-standard framework for building agents.
 
-- Why LangGraph: the hand-written loop from Episode 16 gets messy as agents grow
+- Why LangGraph: the hand-written loop from Episode 17 gets messy as agents grow
 - **State:** the shared data every step can read and update (`TypedDict`, `MessagesState`)
 - **Nodes:** plain Python functions that do one job
 - **Edges:** connecting nodes, with `START` and `END`
 - Building, compiling and running a graph, and drawing it as a picture
-- Rebuilding the Episode 16 agent with `ToolNode` and `tools_condition`
+- Rebuilding the Episode 17 agent with `ToolNode` and `tools_condition`
 - The shortcut: **`create_agent()`** from `langchain` v1, a ready-made agent graph built on LangGraph (it replaces the older `create_react_agent` and `AgentExecutor`)
 
 **Programs:** `01_first_graph.py`, `02_langgraph_agent.py`, `03_create_agent.py`
 
-### Episode 18 — LangGraph: Routing, Memory & Human-in-the-Loop
+### Episode 19 — LangGraph: Routing, Memory & Human-in-the-Loop
 **Goal:** build agents that make decisions, retry, remember conversations, and stop to ask a human.
 
 - **Conditional edges:** choosing the next node based on the state
@@ -302,7 +322,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Programs:** `01_routing.py`, `02_loops.py`, `03_memory.py`, `04_human_in_the_loop.py`
 **Exercise:** an agent that drafts an email and waits for your "yes" before "sending" it.
 
-### Episode 19 — Agentic RAG
+### Episode 20 — Agentic RAG
 **Goal:** tie the RAG section to agents: an agent that decides *when* and *how* to search.
 
 - Plain RAG vs agentic RAG: always searching vs searching only when needed
@@ -313,7 +333,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Programs:** `agentic_rag.py`
 **Project:** a hospital assistant that answers from the handbook, and says so when it needs another source.
 
-### Episode 20 — Multi-Agent Systems
+### Episode 21 — Multi-Agent Systems
 **Goal:** split a big job between several specialised agents.
 
 - When one agent isn't enough: too many tools, too many instructions
@@ -329,7 +349,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 ## Module 8 — MCP and Deployment
 
-### Episode 21 — MCP (Model Context Protocol)
+### Episode 22 — MCP (Model Context Protocol)
 **Goal:** connect agents to tools and data in a standard way.
 
 - What MCP is and why it exists: one standard instead of a custom integration for every tool
@@ -341,7 +361,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 **Programs:** `mcp_server.py`, `mcp_agent.py`
 
-### Episode 22 — Deploying an AI App
+### Episode 23 — Deploying an AI App
 **Goal:** put your app online so others can use it.
 
 - Turning a chain or agent into an API with **FastAPI**
@@ -358,15 +378,15 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 ## Module 9 — Capstone
 
-### Episode 23 — Capstone Project 1: A Full Agent App from Scratch
+### Episode 24 — Capstone Project 1: A Full Agent App from Scratch
 **Goal:** use everything from the course in one real project.
 
 - Planning the app: what it does, which tools and data it needs
 - Building it step by step: RAG, tools, a LangGraph agent, memory and a UI
 - Testing it with real questions and fixing what breaks
-- Deploying it (Episode 22)
+- Deploying it (Episode 23)
 
-### Episode 24 — Capstone Project 2, or AI Career Roadmap & What Next
+### Episode 25 — Capstone Project 2, or AI Career Roadmap & What Next
 **Goal:** finish the course properly.
 
 - Either a second capstone project, or:
@@ -390,12 +410,12 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 | `langchain-text-splitters` | Chunking documents | 10 |
 | `embeddinggemma-2` (via Ollama) | Embeddings | 11 |
 | ChromaDB (`langchain-chroma`) | Vector database | 11 |
-| `rank_bm25` | Keyword search for hybrid RAG | 14 |
+| Qdrant (`langchain-qdrant`, `fastembed`) | Hybrid (keyword + semantic) search | 14 |
 | `sentence-transformers` | Local cross-encoder for re-ranking | 14 |
-| LangGraph (`langgraph`), `langchain` v1 (`create_agent`) | Agents as graphs | 17 |
-| `langgraph-checkpoint-sqlite` | Saving agent memory to disk | 18 |
-| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 21 |
-| FastAPI, Streamlit | Serving and UI for deployed apps | 22 |
+| LangGraph (`langgraph`), `langchain` v1 (`create_agent`) | Agents as graphs | 18 |
+| `langgraph-checkpoint-sqlite` | Saving agent memory to disk | 19 |
+| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 22 |
+| FastAPI, Streamlit | Serving and UI for deployed apps | 23 |
 
 **Not used in this course:** `langchain-community` (being sunset; integrations are moving to partner packages) and `langchain-classic` (legacy chains, retrievers and memory such as `ConversationBufferMemory`, `EnsembleRetriever`, `MultiQueryRetriever`, `create_history_aware_retriever`). `RunnableWithMessageHistory` is also deprecated in favour of LangGraph persistence.
 
