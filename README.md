@@ -16,7 +16,7 @@ The goal of this repo is to organize learning content, slides, PDFs, and future 
 
 ## Curriculum
 
-The course covers running local LLMs with Ollama, prompt engineering, LangChain (prompt templates, runnables, chains and structured output), cloud LLMs with Groq and AWS Bedrock, RAG (including hybrid search and re-ranking), AI agents, tool calling, LangGraph, MCP and deployment, across 24 episodes. Episodes 1–15 are out now. See the full plan in [CURRICULUM.md](CURRICULUM.md).
+The course covers running local LLMs with Ollama, prompt engineering, LangChain (prompt templates, runnables, chains and structured output), cloud LLMs with Groq and AWS Bedrock, RAG (including hybrid search and re-ranking), AI agents, tool calling, LangGraph, MCP and deployment, across 25 episodes. Episodes 1–15 are out now. See the full plan in [CURRICULUM.md](CURRICULUM.md).
 
 ## Repository structure
 

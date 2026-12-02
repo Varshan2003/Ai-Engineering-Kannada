@@ -32,15 +32,16 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 | 13 | Conversational RAG: Chat History & Memory | A PDF chatbot that understands follow-up questions | ✅ Done |
 | 14 | Advanced RAG | Hybrid search, re-ranking and query rewriting | ✅ Done |
 | 15 | AI Agents Explained | — (concept video) | ✅ Done |
-| 16 | Build an AI Agent from Scratch | A tool-using agent with a hand-written loop, no framework | Next |
-| 17 | LangGraph Basics | Your first graph with state, nodes and edges | Planned |
-| 18 | LangGraph: Routing, Memory & Human-in-the-Loop | An agent that branches, remembers and asks for approval | Planned |
-| 19 | Agentic RAG | An agent that decides when to search your documents | Planned |
-| 20 | Multi-Agent Systems | A team of agents that work together | Planned |
-| 21 | MCP (Model Context Protocol) | Your own MCP server, used by an agent | Planned |
-| 22 | Deploying an AI App | Your RAG/agent app online with FastAPI + Streamlit or AWS | Planned |
-| 23 | Capstone Project 1 | A full agent app built from scratch | Planned |
-| 24 | Capstone Project 2 / AI Career Roadmap | A second project, or a "what next" finale | Planned |
+| 16 | Tool Calling | A model that asks your Python functions for help | Next |
+| 17 | Building an Agent with `create_agent()` | A hospital agent that looks up doctors and books appointments | Planned |
+| 18 | LangGraph Basics | Your first graph with state, nodes and edges | Planned |
+| 19 | LangGraph: Routing, Memory & Human-in-the-Loop | An agent that branches, remembers and asks for approval | Planned |
+| 20 | Agentic RAG | An agent that decides when to search your documents | Planned |
+| 21 | Multi-Agent Systems | A team of agents that work together | Planned |
+| 22 | MCP (Model Context Protocol) | Your own MCP server, used by an agent | Planned |
+| 23 | Deploying an AI App | Your RAG/agent app online with FastAPI + Streamlit or AWS | Planned |
+| 24 | Capstone Project 1 | A full agent app built from scratch | Planned |
+| 25 | Capstone Project 2 / AI Career Roadmap | A second project, or a "what next" finale | Planned |
 
 ---
 
@@ -221,7 +222,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 - Memory that survives a restart: saving the history to a JSON file with `messages_to_dict()` / `messages_from_dict()`
 - **Citations:** keeping **page numbers** as metadata, showing them to the model, asking it to cite `[page 3]` after every fact, and reading them back with a regular expression
 - Cleaning up the Episode 12 code: building the vector store only once, sending only `page_content` as context, streaming, and `exit` / `history` / `clear` commands
-- **What about LangChain's memory classes?** `ConversationBufferMemory`, `create_history_aware_retriever` (`langchain-classic`), `RunnableWithMessageHistory` (deprecated) and the `langchain-community` chat-history stores come up in older tutorials. The modern way is **LangGraph persistence**, in Episode 18
+- **What about LangChain's memory classes?** `ConversationBufferMemory`, `create_history_aware_retriever` (`langchain-classic`), `RunnableWithMessageHistory` (deprecated) and the `langchain-community` chat-history stores come up in older tutorials. The modern way is **LangGraph persistence**, in Episode 19
 
 **Exercise:** have a 5-question conversation with the handbook where every question after the first uses "he", "she", "it" or "that".
 
@@ -259,44 +260,61 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 - Levels of autonomy: from a single tool call to fully autonomous agents
 - Real-world agents: coding assistants, customer support, research and browser agents
 - Where agents go wrong: infinite loops, wrong tools, high cost, prompt injection, and why humans stay in the loop
-- The road map for the rest of the course: tool calling → the agent loop by hand → LangGraph → agentic RAG → multi-agent → MCP
+- The road map for the rest of the course: tool calling → `create_agent()` → LangGraph → agentic RAG → multi-agent → MCP
 
 **Exercise:** pick a task you do every week and write it out as Thought → Action → Observation steps. Which tools would an agent need?
 
-### Episode 16 — Build an AI Agent from Scratch
-**Goal:** turn the ideas from Episode 15 into code: give the model tools, then write the agent loop yourself in about 100 lines of Python, with no agent framework.
+### Episode 16 — Tool Calling (Function Calling)
+📄 [Episode 16 notes](<Episode 16/NOTES.md>) · Programs: `01_tool_calling.py`
 
-- Why LLMs can't do live math, dates or web lookups on their own
-- **Tool calling:** describing a tool (name, description, parameters) with `@tool` from `langchain_core.tools`
+**Goal:** let the model call your Python functions. This is the link between LLMs and agents.
+
+- Why LLMs can't do live math, dates or lookups on their own (`llama3.2` gets 23847 × 19.5 wrong)
+- Describing a tool (name, description, parameters) with `@tool` from `langchain.tools` (the import the current LangChain docs use): why the docstring and type hints matter
 - Giving tools to the model with `.bind_tools()` and reading `response.tool_calls`
-- The model only *asks* for a tool: **your code runs it** and sends the result back as a `ToolMessage`
+- The model only *asks* for a tool: **your code runs it** and sends the result back as a `ToolMessage` with the matching `tool_call_id`
 - The new **`tool` role**, which adds to the 3 roles from Episode 2
-- **The agent loop by hand:** call the model → run the tools it asks for → send back the results → repeat until it gives a final answer
-- **ReAct** in code: Thought → Action → Observation (Episode 15), printed at every step so you can watch the agent work
-- Safety limits: a maximum number of steps, handling tool errors and bad tool calls, avoiding infinite loops
+- Several tools, parallel tool calls, and `tool_choice`
+- What goes wrong: bad arguments, made-up tool names, small models that overuse tools
 - Choosing models that support tools well (e.g. `llama3.2`, `qwen3`, or a cloud model from Episode 8)
 
-**Programs:** `01_tool_calling.py`, `02_agent_from_scratch.py`
-**Exercise:** give the agent a calculator, a `get_current_time(city)` tool and a weather tool, and ask a question that needs more than one of them.
+**Exercise:** add a `get_weather(city)` tool and ask a question that needs both the weather and the time.
+
+### Episode 17 — Building an Agent with `create_agent()`
+📄 [Episode 17 notes](<Episode 17/NOTES.md>) · Programs: `01_create_agent.py`, `02_agent_loop_by_hand.py`
+
+**Goal:** put tool calling in a loop, and you have an agent. Build one with LangChain v1's `create_agent()`.
+
+- From one tool call to many: why an agent needs a **loop** (model → tools → model … → final answer)
+- **ReAct** in practice: Thought → Action → Observation (Episode 15), seen in the agent's messages
+- **`create_agent()`** from `langchain` v1: model, tools and system prompt; input `{"messages": [...]}`, output state
+- Watching each step with `stream_mode="updates"`
+- **Memory:** a checkpointer (`InMemorySaver`) + `thread_id`, so follow-ups like "book me with *him* on Monday" work
+- **Middleware:** turning tool errors into Observations (`@wrap_tool_call`) and capping steps (`ModelCallLimitMiddleware`, `recursion_limit`)
+- Where agents break: infinite loops, wrong tools, dangerous actions
+- **Under the hood:** the same agent with the loop written by hand in ~40 lines, so `create_agent()` isn't magic
+- `create_agent()` replaces the older `AgentExecutor` and `create_react_agent`
+
+**Exercise:** add a weather tool to the hospital agent, then try a new `thread_id` and see what it forgets.
 
 ---
 
 ## Module 7 — LangGraph
 
-### Episode 17 — LangGraph Basics
+### Episode 18 — LangGraph Basics
 **Goal:** learn LangGraph, the industry-standard framework for building agents.
 
-- Why LangGraph: the hand-written loop from Episode 16 gets messy as agents grow
+- Why LangGraph: custom flows (branches, retries, approvals) don't fit inside `create_agent()`
 - **State:** the shared data every step can read and update (`TypedDict`, `MessagesState`)
 - **Nodes:** plain Python functions that do one job
 - **Edges:** connecting nodes, with `START` and `END`
 - Building, compiling and running a graph, and drawing it as a picture
-- Rebuilding the Episode 16 agent with `ToolNode` and `tools_condition`
-- The shortcut: **`create_agent()`** from `langchain` v1, a ready-made agent graph built on LangGraph (it replaces the older `create_react_agent` and `AgentExecutor`)
+- Rebuilding the Episode 17 agent with `ToolNode` and `tools_condition`, to see what's inside `create_agent()`
+- When to use `create_agent()` (Episode 17) and when to build your own graph
 
-**Programs:** `01_first_graph.py`, `02_langgraph_agent.py`, `03_create_agent.py`
+**Programs:** `01_first_graph.py`, `02_langgraph_agent.py`
 
-### Episode 18 — LangGraph: Routing, Memory & Human-in-the-Loop
+### Episode 19 — LangGraph: Routing, Memory & Human-in-the-Loop
 **Goal:** build agents that make decisions, retry, remember conversations, and stop to ask a human.
 
 - **Conditional edges:** choosing the next node based on the state
@@ -313,7 +331,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Programs:** `01_routing.py`, `02_loops.py`, `03_memory.py`, `04_human_in_the_loop.py`
 **Exercise:** an agent that drafts an email and waits for your "yes" before "sending" it.
 
-### Episode 19 — Agentic RAG
+### Episode 20 — Agentic RAG
 **Goal:** tie the RAG section to agents: an agent that decides *when* and *how* to search.
 
 - Plain RAG vs agentic RAG: always searching vs searching only when needed
@@ -324,7 +342,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Programs:** `agentic_rag.py`
 **Project:** a hospital assistant that answers from the handbook, and says so when it needs another source.
 
-### Episode 20 — Multi-Agent Systems
+### Episode 21 — Multi-Agent Systems
 **Goal:** split a big job between several specialised agents.
 
 - When one agent isn't enough: too many tools, too many instructions
@@ -340,7 +358,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 ## Module 8 — MCP and Deployment
 
-### Episode 21 — MCP (Model Context Protocol)
+### Episode 22 — MCP (Model Context Protocol)
 **Goal:** connect agents to tools and data in a standard way.
 
 - What MCP is and why it exists: one standard instead of a custom integration for every tool
@@ -352,7 +370,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 **Programs:** `mcp_server.py`, `mcp_agent.py`
 
-### Episode 22 — Deploying an AI App
+### Episode 23 — Deploying an AI App
 **Goal:** put your app online so others can use it.
 
 - Turning a chain or agent into an API with **FastAPI**
@@ -369,15 +387,15 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 ## Module 9 — Capstone
 
-### Episode 23 — Capstone Project 1: A Full Agent App from Scratch
+### Episode 24 — Capstone Project 1: A Full Agent App from Scratch
 **Goal:** use everything from the course in one real project.
 
 - Planning the app: what it does, which tools and data it needs
 - Building it step by step: RAG, tools, a LangGraph agent, memory and a UI
 - Testing it with real questions and fixing what breaks
-- Deploying it (Episode 22)
+- Deploying it (Episode 23)
 
-### Episode 24 — Capstone Project 2, or AI Career Roadmap & What Next
+### Episode 25 — Capstone Project 2, or AI Career Roadmap & What Next
 **Goal:** finish the course properly.
 
 - Either a second capstone project, or:
@@ -403,10 +421,12 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 | ChromaDB (`langchain-chroma`) | Vector database | 11 |
 | Qdrant (`langchain-qdrant`, `fastembed`) | Hybrid (keyword + semantic) search | 14 |
 | `sentence-transformers` | Local cross-encoder for re-ranking | 14 |
-| LangGraph (`langgraph`), `langchain` v1 (`create_agent`) | Agents as graphs | 17 |
-| `langgraph-checkpoint-sqlite` | Saving agent memory to disk | 18 |
-| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 21 |
-| FastAPI, Streamlit | Serving and UI for deployed apps | 22 |
+| `langchain` v1 (`langchain.tools`, `langchain.messages`) | Tools and messages | 16 |
+| `langchain` v1 (`create_agent`, middleware) | Ready-made agents | 17 |
+| LangGraph (`langgraph`) | Agents as graphs | 18 |
+| `langgraph-checkpoint-sqlite` | Saving agent memory to disk | 19 |
+| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 22 |
+| FastAPI, Streamlit | Serving and UI for deployed apps | 23 |
 
 **Not used in this course:** `langchain-community` (being sunset; integrations are moving to partner packages) and `langchain-classic` (legacy chains, retrievers and memory such as `ConversationBufferMemory`, `EnsembleRetriever`, `MultiQueryRetriever`, `create_history_aware_retriever`). `RunnableWithMessageHistory` is also deprecated in favour of LangGraph persistence.
 
