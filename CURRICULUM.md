@@ -281,7 +281,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Exercise:** add a `get_weather(city)` tool and ask a question that needs both the weather and the time.
 
 ### Episode 17 — Building an Agent with `create_agent()`
-📄 [Episode 17 notes](<Episode 17/NOTES.md>) · Programs: `01_create_agent.py`, `02_agent_loop_by_hand.py`
+📄 [Episode 17 notes](<Episode 17/NOTES.md>) · Programs: `01_create_agent.py`, `02_project.py`, `03_agent_with_memory.py`
 
 **Goal:** put tool calling in a loop, and you have an agent. Build one with LangChain v1's `create_agent()`.
 
