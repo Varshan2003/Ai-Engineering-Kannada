@@ -7,7 +7,7 @@ These notes cover the theory behind the programs in this folder:
 | [structured_output.py](structured_output.py) | Extracting a user's name, age and email from a sentence into **one Python object** using `.with_structured_output()` |
 | [multilevel_outputs.py](multilevel_outputs.py) | Getting back **a list of objects** by putting one Pydantic model inside another |
 
-Everything runs on the same setup as the earlier episodes: Ollama, `llama3.2` and LangChain's `ChatOllama`. If that isn't working yet, see [Episode 2 notes](<../Episode 2/NOTES.md>) for Ollama, and install LangChain's Ollama package:
+Everything runs on the same setup as the earlier episodes: Ollama, `llama3.2` and LangChain's `ChatOllama`. If that isn't working yet, see [Episode 2 notes](<../Episode 02/NOTES.md>) for Ollama, and install LangChain's Ollama package:
 
 ```bash
 pip install langchain-ollama

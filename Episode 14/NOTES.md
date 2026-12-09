@@ -29,7 +29,7 @@ You need four things:
    ollama pull embeddinggemma-2:740m
    ```
 
-2. **Your Bedrock key** in the `.env` file at the repo root (from [Episode 8](<../Episode 8/NOTES.md>)):
+2. **Your Bedrock key** in the `.env` file at the repo root (from [Episode 8](<../Episode 08/NOTES.md>)):
 
    ```
    aws_api_key=your_bedrock_key_here

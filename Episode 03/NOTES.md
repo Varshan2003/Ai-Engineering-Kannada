@@ -6,7 +6,7 @@ These notes cover the theory behind the program in this folder:
 |------|---------------|
 | [prompts.py](prompts.py) | One task improved step by step (role → task → constraints → format → examples), then zero-shot, few-shot and think-first prompting |
 
-Everything runs on the same setup as Episode 2: Ollama, `llama3.2` and `ollama.chat()`. If that isn't working yet, see [Episode 2 notes](<../Episode 2/NOTES.md>).
+Everything runs on the same setup as Episode 2: Ollama, `llama3.2` and `ollama.chat()`. If that isn't working yet, see [Episode 2 notes](<../Episode 02/NOTES.md>).
 
 ---
 

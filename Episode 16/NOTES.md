@@ -23,7 +23,7 @@ In Episode 15 we said an agent is **an LLM + tools + a loop + memory**. This epi
 
 ## 1. Setup
 
-1. **Ollama running** with `llama3.2` (from [Episode 2](<../Episode 2/NOTES.md>)):
+1. **Ollama running** with `llama3.2` (from [Episode 2](<../Episode 02/NOTES.md>)):
 
    ```bash
    ollama pull llama3.2
@@ -176,7 +176,7 @@ for tool_call in ai_msg.tool_calls:
 > **The model did not run anything.** It only wrote a structured request.
 > **The model decides, your code does.**
 
-This is the same idea as structured output in [Episode 7](<../Episode 7/NOTES.md>): the model fills in a schema instead of writing free text. With tool calling, the schema is "which function, with which arguments".
+This is the same idea as structured output in [Episode 7](<../Episode 07/NOTES.md>): the model fills in a schema instead of writing free text. With tool calling, the schema is "which function, with which arguments".
 
 ---
 
@@ -184,7 +184,7 @@ This is the same idea as structured output in [Episode 7](<../Episode 7/NOTES.md
 
 - The model must be trained for tool calling. `llama3.2` works for simple cases. Look for the **tools** tag on [ollama.com/search](https://ollama.com/search?c=tools).
 - **Small models overuse tools.** Bind `multiply` to `llama3.2` and say *"Say hello to me."*, and you get `multiply(a=2, b=3)`: it made up a reason to use the only tool it had. Bigger models are much better at answering normally when no tool fits.
-- A cloud model from [Episode 8](<../Episode 8/NOTES.md>) (Groq or Bedrock) is more reliable with many tools. `.bind_tools()` and `tool_calls` work the same way on every provider.
+- A cloud model from [Episode 8](<../Episode 08/NOTES.md>) (Groq or Bedrock) is more reliable with many tools. `.bind_tools()` and `tool_calls` work the same way on every provider.
 
 ---
 

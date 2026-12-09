@@ -20,25 +20,25 @@ The course covers running local LLMs with Ollama, prompt engineering, LangChain 
 
 ## Repository structure
 
-- `Episode 1/` - Initial course material and introductory content
+- `Episode 01/` - Initial course material and introductory content
   - `AI Basics Video 1.pdf` - Introduction to AI basics
-- `Episode 2/` - Running local AI models with Ollama and Python
+- `Episode 02/` - Running local AI models with Ollama and Python
   - `NOTES.md` - Theory notes: Ollama installation, `generate()` vs `chat()`, message roles, chatbot memory, glossary
   - `first_program.py` - A plain Python program to check that Python works
   - `first_ai_program.py` - One-shot text generation with `ollama.generate()`
   - `roles.py` - Using `system` and `user` message roles with `ollama.chat()`
   - `chat_bot.py` - A terminal chatbot that remembers the conversation history
-- `Episode 3/` - Prompt engineering
+- `Episode 03/` - Prompt engineering
   - `NOTES.md` - Theory notes: the five building blocks of a prompt, zero-shot vs few-shot, chain-of-thought, prompt checklist, glossary
   - `prompts.py` - One prompt improved step by step, plus zero-shot, few-shot and think-first examples
-- `Episode 4/` - LangChain basics
+- `Episode 04/` - LangChain basics
   - `01_langchain_intro.py` - Calling a local model through LangChain's `ChatOllama`
   - `02_langchain_roles.py` - System and user messages in LangChain
   - `03_temperature.py` - The same question at different temperatures
-- `Episode 5/` - Prompt templates, runnables and chains
+- `Episode 05/` - Prompt templates, runnables and chains
   - `NOTES.md` - Theory notes: `ChatPromptTemplate`, Runnables, `StrOutputParser`, chains with `|`, streaming, glossary
   - `01_prompt_templates.py`, `02_runnables.py`, `03_sequences.py`
-- `Episode 6/` - `RunnableSequence`, `RunnableParallel` and `RunnablePassthrough`
+- `Episode 06/` - `RunnableSequence`, `RunnableParallel` and `RunnablePassthrough`
   - `NOTES.md` - Theory notes: what `|` builds, running chains in parallel, `.assign()`, glossary
   - `01_runnable_sequence.py`, `02_runnable_paralle.py`, `03_runnable_passthrough.py`
 - `assets/` - Images used in this README (course thumbnail)
@@ -63,7 +63,7 @@ The Episode 2 programs run an LLM locally using [Ollama](https://ollama.com/down
    ```
    Type `bye` to exit the chatbot.
 
-See [Episode 2/NOTES.md](<Episode 2/NOTES.md>) for detailed setup steps, common errors, and explanations.
+See [Episode 02/NOTES.md](<Episode 02/NOTES.md>) for detailed setup steps, common errors, and explanations.
 
 ## Purpose
 

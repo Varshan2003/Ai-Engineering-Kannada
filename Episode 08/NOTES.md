@@ -204,7 +204,7 @@ llm.invoke("Explain photosynthesis in 3 lines")
 print(f"{time.time() - start:.2f} seconds")
 ```
 
-**Experiment:** take [Episode 7's structured_output.py](<../Episode 7/structured_output.py>) and replace `ChatOllama` with `ChatGroq`. Does the bigger model extract the details more accurately?
+**Experiment:** take [Episode 7's structured_output.py](<../Episode 07/structured_output.py>) and replace `ChatOllama` with `ChatGroq`. Does the bigger model extract the details more accurately?
 
 **Experiment:** stream the answer from Groq, as in Episode 5:
 

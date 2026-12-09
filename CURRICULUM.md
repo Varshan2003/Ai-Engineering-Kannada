@@ -9,7 +9,7 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 - **Code with every episode.** Each episode folder has notes (`NOTES.md`) and small, runnable Python programs.
 - **Only current LangChain packages.** We use `langchain-core`, the official partner packages (`langchain-ollama`, `langchain-openai`, `langchain-groq`, `langchain-chroma`, `langchain-qdrant`, `langchain-unstructured`, `langchain-text-splitters`), `langchain` v1 and LangGraph. We **don't** use `langchain-community` (being sunset) or `langchain-classic` (old chains and memory). Where those used to provide a ready-made class, we write the few lines ourselves. When an older tutorial shows a deprecated class, the episode names it and shows what replaced it.
 
-**What you need:** a laptop with 8 GB+ RAM, Python 3.10 or newer, and Ollama installed (setup is in [Episode 2](<Episode 2/NOTES.md>)). For Episode 8, a free Groq account and, optionally, an AWS account.
+**What you need:** a laptop with 8 GB+ RAM, Python 3.10 or newer, and Ollama installed (setup is in [Episode 2](<Episode 02/NOTES.md>)). For Episode 8, a free Groq account and, optionally, an AWS account.
 
 ---
 
@@ -49,18 +49,18 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 
 ### Episode 1 — AI Basics ✅
 What AI, machine learning, deep learning and LLMs are, and how they relate.
-📄 [AI Basics Video 1.pdf](<Episode 1/AI Basics Video 1.pdf>)
+📄 [AI Basics Video 1.pdf](<Episode 01/AI Basics Video 1.pdf>)
 
 ### Episode 2 — Running Local AI with Ollama ✅
 Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant` roles, and why LLMs are *stateless*.
-📄 [Episode 2 notes](<Episode 2/NOTES.md>) · Programs: `first_ai_program.py`, `roles.py`, `chat_bot.py`
+📄 [Episode 2 notes](<Episode 02/NOTES.md>) · Programs: `first_ai_program.py`, `roles.py`, `chat_bot.py`
 
 ---
 
 ## Module 2 — Talking to LLMs well
 
 ### Episode 3 — Prompt Engineering ✅
-📄 [Episode 3 notes](<Episode 3/NOTES.md>) · Programs: `prompts.py`
+📄 [Episode 3 notes](<Episode 03/NOTES.md>) · Programs: `prompts.py`
 
 **Goal:** get reliable, high-quality answers by writing better prompts.
 
@@ -80,7 +80,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 ## Module 3 — LangChain
 
 ### Episode 4 — LangChain Basics ✅
-📂 [Episode 4 folder](<Episode 4/>) · Programs: `01_langchain_intro.py`, `02_langchain_roles.py`, `03_temperature.py`
+📂 [Episode 4 folder](<Episode 04/>) · Programs: `01_langchain_intro.py`, `02_langchain_roles.py`, `03_temperature.py`
 
 **Goal:** learn the framework you'll use for RAG and agents for the rest of the course.
 
@@ -91,7 +91,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 - **Temperature** in LangChain: the same question at `0`, `0.5` and `2`
 
 ### Episode 5 — Prompt Templates, Runnables & Chains ✅
-📄 [Episode 5 notes](<Episode 5/NOTES.md>) · Programs: `01_prompt_templates.py`, `02_runnables.py`, `03_sequences.py`
+📄 [Episode 5 notes](<Episode 05/NOTES.md>) · Programs: `01_prompt_templates.py`, `02_runnables.py`, `03_sequences.py`
 
 **Goal:** turn one-off prompts into reusable building blocks and join them together.
 
@@ -102,7 +102,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 - **Streaming** responses token by token
 
 ### Episode 6 — Sequence, Parallel & Passthrough ✅
-📄 [Episode 6 notes](<Episode 6/NOTES.md>) · Programs: `01_runnable_sequence.py`, `02_runnable_paralle.py`, `03_runnable_passthrough.py`
+📄 [Episode 6 notes](<Episode 06/NOTES.md>) · Programs: `01_runnable_sequence.py`, `02_runnable_paralle.py`, `03_runnable_passthrough.py`
 
 **Goal:** build chains that are more than a straight line.
 
@@ -114,7 +114,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Exercise:** rebuild the Episode 2 chatbot (with memory) using LangChain, and compare the two versions.
 
 ### Episode 7 — Structured Output with Pydantic ✅
-📄 [Episode 7 notes](<Episode 7/NOTES.md>) · Programs: `structured_output.py`, `multilevel_outputs.py`
+📄 [Episode 7 notes](<Episode 07/NOTES.md>) · Programs: `structured_output.py`, `multilevel_outputs.py`
 
 **Goal:** get answers your code can use, not just text for a human to read.
 
@@ -130,7 +130,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 ## Module 4 — Cloud LLMs
 
 ### Episode 8 — Using Cloud LLMs: Groq & AWS Bedrock ✅
-📄 [Episode 8 notes](<Episode 8/NOTES.md>) · [AWS Bedrock notes](<Episode 8/AWS_BEDROCK_NOTES.md>) · Programs: `groq_chat.py`, `aws_chat.py`
+📄 [Episode 8 notes](<Episode 08/NOTES.md>) · [AWS Bedrock notes](<Episode 08/AWS_BEDROCK_NOTES.md>) · Programs: `groq_chat.py`, `aws_chat.py`
 
 **Goal:** move from the small model on your laptop to powerful cloud models, using the same LangChain code.
 

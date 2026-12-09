@@ -8,7 +8,7 @@ These notes cover the theory behind the programs in this folder:
 | [02_runnable_paralle.py](02_runnable_paralle.py) | Running **three chains on the same input** with `RunnableParallel` and getting back a dictionary |
 | [03_runnable_passthrough.py](03_runnable_passthrough.py) | Feeding one chain's answer into a second chain, while **keeping the original input**, with `RunnablePassthrough.assign()` |
 
-Everything runs on the same setup as Episodes 4 and 5: Ollama, `llama3.2` and LangChain's `ChatOllama`. If that isn't working yet, see [Episode 2 notes](<../Episode 2/NOTES.md>) for Ollama, and install LangChain's Ollama package:
+Everything runs on the same setup as Episodes 4 and 5: Ollama, `llama3.2` and LangChain's `ChatOllama`. If that isn't working yet, see [Episode 2 notes](<../Episode 02/NOTES.md>) for Ollama, and install LangChain's Ollama package:
 
 ```bash
 pip install langchain-ollama

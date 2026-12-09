@@ -9,7 +9,7 @@ These notes cover the theory behind the programs in this folder:
 | [kaveri-hospital-handbook.pdf](kaveri-hospital-handbook.pdf) | The sample document: an 11-page patient handbook for a made-up hospital |
 | [installation.md](installation.md) | The packages this episode needs |
 
-In [Episode 9](<../Episode 9/rag_pipeline.png>) we drew the RAG pipeline. This episode builds its first two steps: **load** and **split**.
+In [Episode 9](<../Episode 09/rag_pipeline.png>) we drew the RAG pipeline. This episode builds its first two steps: **load** and **split**.
 
 ```
  ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐

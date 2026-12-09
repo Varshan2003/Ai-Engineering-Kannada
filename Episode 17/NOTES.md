@@ -25,7 +25,7 @@ In Episode 15 we said an agent is **an LLM + tools + a loop + memory**. Episode 
 
 ## 1. Setup
 
-1. **Ollama running** with `llama3.2` (from [Episode 2](<../Episode 2/NOTES.md>)):
+1. **Ollama running** with `llama3.2` (from [Episode 2](<../Episode 02/NOTES.md>)):
 
    ```bash
    ollama pull llama3.2
@@ -275,7 +275,7 @@ print(len(state.values["messages"]))
 | **Wrong arguments** | `multiply(a=23, b=4)` for "23.5 times 4" | Print the messages, clear type hints, a bigger model |
 | **Wrong tool / no tool** | Answering "Who is the CM?" from old knowledge | Clear docstrings + a system prompt that routes tools |
 | **A tool raises an exception** | With no internet, `httpx.get` raises `ConnectTimeout` and the **whole agent crashes** | Catch errors inside the tool and return a message (`try/except httpx.HTTPError`) |
-| **Small model, too many tools** | `llama3.2` gets less reliable as you add tools | Fewer, well-described tools, or a cloud model from [Episode 8](<../Episode 8/NOTES.md>) |
+| **Small model, too many tools** | `llama3.2` gets less reliable as you add tools | Fewer, well-described tools, or a cloud model from [Episode 8](<../Episode 08/NOTES.md>) |
 | **Endless loop** | The model keeps calling tools and never answers | LangGraph stops after a step limit and raises `GraphRecursionError`; set it with `config={"recursion_limit": 10}` |
 
 ---

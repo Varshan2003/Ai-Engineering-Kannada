@@ -8,7 +8,7 @@ These notes cover the theory behind the programs in this folder:
 | [02_runnables.py](02_runnables.py) | Running template → model → `StrOutputParser` one step at a time, each with `.invoke()` |
 | [03_sequences.py](03_sequences.py) | Joining the three steps into one **chain** with `|`, and **streaming** the answer |
 
-Everything runs on the same setup as Episode 4: Ollama, `llama3.2` and LangChain's `ChatOllama`. If that isn't working yet, see [Episode 2 notes](<../Episode 2/NOTES.md>) for Ollama, and install LangChain's Ollama package:
+Everything runs on the same setup as Episode 4: Ollama, `llama3.2` and LangChain's `ChatOllama`. If that isn't working yet, see [Episode 2 notes](<../Episode 02/NOTES.md>) for Ollama, and install LangChain's Ollama package:
 
 ```bash
 pip install langchain-ollama
