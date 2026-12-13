@@ -282,7 +282,7 @@ print(len(state.values["messages"]))
 
 ## 8. What's Next
 
-`create_agent()` hides the graph: a `model` node, a `tools` node and a loop. In **Episode 18** we open the box with **LangGraph**: state, nodes and edges, and we rebuild this exact agent ourselves.
+`create_agent()` hides the graph: a `model` node, a `tools` node and a loop. In **Episode 18** we open the box with **LangGraph**: state, nodes and edges, and then build our own flows with it.
 
 ---
 

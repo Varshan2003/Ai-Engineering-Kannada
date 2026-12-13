@@ -6,8 +6,7 @@ No code in this episode. We learn **why** LangGraph exists and the words it uses
 |--------------------|-------|
 | 18 | Theory: why LangGraph, node, edge, START/END, router, state |
 | 19 | Code basics: first graph, router, chatbot with memory |
-| 20 | Agent built by hand, human-in-the-loop |
-| 21 | Project: the movie booking agent |
+| 20 | Project: the movie booking agent, with human-in-the-loop |
 
 In Episode 17, `create_agent()` gave us a working agent in a few lines. That's great when we're happy to let the LLM decide everything. This episode is about what to do when we **aren't**.
 

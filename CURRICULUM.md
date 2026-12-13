@@ -32,16 +32,14 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 | 13 | Conversational RAG: Chat History & Memory | A PDF chatbot that understands follow-up questions | ✅ Done |
 | 14 | Advanced RAG | Hybrid search, re-ranking and query rewriting | ✅ Done |
 | 15 | AI Agents Explained | — (concept video) | ✅ Done |
-| 16 | Tool Calling | A model that asks your Python functions for help | Next |
-| 17 | Building an Agent with `create_agent()` | A hospital agent that looks up doctors and books appointments | Planned |
-| 18 | LangGraph Basics | Your first graph with state, nodes and edges | Planned |
-| 19 | LangGraph: Routing, Memory & Human-in-the-Loop | An agent that branches, remembers and asks for approval | Planned |
-| 20 | Agentic RAG | An agent that decides when to search your documents | Planned |
-| 21 | Multi-Agent Systems | A team of agents that work together | Planned |
-| 22 | MCP (Model Context Protocol) | Your own MCP server, used by an agent | Planned |
-| 23 | Deploying an AI App | Your RAG/agent app online with FastAPI + Streamlit or AWS | Planned |
-| 24 | Capstone Project 1 | A full agent app built from scratch | Planned |
-| 25 | Capstone Project 2 / AI Career Roadmap | A second project, or a "what next" finale | Planned |
+| 16 | Tool Calling | A model that asks your Python functions for help | ✅ Done |
+| 17 | Building an Agent with `create_agent()` | A hospital agent that looks up doctors and books appointments | ✅ Done |
+| 18 | LangGraph Theory | Why LangGraph, and the words it uses (no code) | ✅ Done |
+| 19 | LangGraph in Code | Your first graph, a router, and a chatbot that remembers | ✅ Done |
+| 20 | LangGraph Project: Movie Booking Agent | A booking flow you control, that asks before paying | Next |
+| 21 | Agentic RAG | An agent that decides when to search your documents | Planned |
+| 22 | Multi-Agent Systems | A team of agents that work together | Planned |
+| 23 | MCP (Model Context Protocol) + Final Project | Your own MCP server, used by an agent | Planned |
 
 ---
 
@@ -264,7 +262,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 **Exercise:** pick a task you do every week and write it out as Thought → Action → Observation steps. Which tools would an agent need?
 
-### Episode 16 — Tool Calling (Function Calling)
+### Episode 16 — Tool Calling (Function Calling) ✅
 📄 [Episode 16 notes](<Episode 16/NOTES.md>) · Programs: `01_tool_calling.py`
 
 **Goal:** let the model call your Python functions. This is the link between LLMs and agents.
@@ -280,7 +278,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 **Exercise:** add a `get_weather(city)` tool and ask a question that needs both the weather and the time.
 
-### Episode 17 — Building an Agent with `create_agent()`
+### Episode 17 — Building an Agent with `create_agent()` ✅
 📄 [Episode 17 notes](<Episode 17/NOTES.md>) · Programs: `01_create_agent.py`, `02_project.py`, `03_agent_with_memory.py`
 
 **Goal:** put tool calling in a loop, and you have an agent. Build one with LangChain v1's `create_agent()`.
@@ -301,37 +299,39 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 ## Module 7 — LangGraph
 
-### Episode 18 — LangGraph Basics
-**Goal:** learn LangGraph, the industry-standard framework for building agents.
+### Episode 18 — LangGraph Theory ✅
+📄 [Episode 18 notes](<Episode 18/NOTES.md>)
 
-- Why LangGraph: custom flows (branches, retries, approvals) don't fit inside `create_agent()`
-- **State:** the shared data every step can read and update (`TypedDict`, `MessagesState`)
-- **Nodes:** plain Python functions that do one job
-- **Edges:** connecting nodes, with `START` and `END`
-- Building, compiling and running a graph, and drawing it as a picture
-- Rebuilding the Episode 17 agent with `ToolNode` and `tools_condition`, to see what's inside `create_agent()`
-- When to use `create_agent()` (Episode 17) and when to build your own graph
+**Goal:** understand why LangGraph exists and the words it uses, before writing any code.
 
-**Programs:** `01_first_graph.py`, `02_langgraph_agent.py`
+- Why LangGraph: a movie booking example. With `create_agent()` the LLM decides every step; with a graph, **you** do
+- **Node, edge, `START` / `END`, router, graph, state**, each explained with the booking flow
+- When a normal agent is fine, and when you need your own graph
 
-### Episode 19 — LangGraph: Routing, Memory & Human-in-the-Loop
-**Goal:** build agents that make decisions, retry, remember conversations, and stop to ask a human.
+**No programs:** theory only.
 
-- **Conditional edges:** choosing the next node based on the state
-- **Loops:** going back to an earlier node until a check passes, with a step limit
-- **Memory, the official way (LangGraph persistence):**
-  - **Short-term memory:** a checkpointer (`InMemorySaver`, or `SqliteSaver` from `langgraph-checkpoint-sqlite` to survive restarts) that saves the conversation per `thread_id`
-  - Several users or chats at once: one `thread_id` each
-  - Keeping long chats small: trimming or summarising old messages inside the graph
-  - **Long-term memory:** a `Store` for facts that last across threads ("my name is Ravi", "I prefer answers in Kannada")
-  - Rebuilding the Episode 13 hospital chatbot with a checkpointer instead of `chat_history.json`
-- **Human-in-the-loop:** pausing with `interrupt()` for approval before an important action, then resuming (this also needs a checkpointer)
-- Streaming each step of the graph to see what the agent is doing
+### Episode 19 — LangGraph in Code ✅
+Programs: `01_first_graph.py`, `02_router.py`, `03_llm_integration_with_graph.py`
 
-**Programs:** `01_routing.py`, `02_loops.py`, `03_memory.py`, `04_human_in_the_loop.py`
-**Exercise:** an agent that drafts an email and waits for your "yes" before "sending" it.
+**Goal:** turn the ideas from Episode 18 into code.
 
-### Episode 20 — Agentic RAG
+- Your first graph: `StateGraph`, `add_node`, `add_edge`, `START` / `END`, `compile()`, `invoke()`
+- A **router** with `add_conditional_edges`
+- An LLM chatbot with `MessagesState` and memory (checkpointer + `thread_id`)
+
+### Episode 20 — LangGraph Project: Movie Booking Agent
+📄 [Episode 20 notes](<Episode 20/NOTES.md>) · Programs: `01_movie_booking_agent.py`
+
+**Goal:** put Episodes 18 and 19 together in one real flow, and make the graph stop to ask a human.
+
+- An LLM with structured output turns "Book 2 tickets for Kantara at PVR Orion" into a form
+- Plain Python nodes for finding the show, checking seats, paying and sending the ticket
+- Conditional edges for every failure: not playing, sold out, user said no
+- **Human-in-the-loop:** pausing with `interrupt()` before payment, resuming with `Command(resume=...)`
+
+**Exercise:** add a payment retry loop with a limit of 3 attempts.
+
+### Episode 21 — Agentic RAG
 **Goal:** tie the RAG section to agents: an agent that decides *when* and *how* to search.
 
 - Plain RAG vs agentic RAG: always searching vs searching only when needed
@@ -342,7 +342,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 **Programs:** `agentic_rag.py`
 **Project:** a hospital assistant that answers from the handbook, and says so when it needs another source.
 
-### Episode 21 — Multi-Agent Systems
+### Episode 22 — Multi-Agent Systems
 **Goal:** split a big job between several specialised agents.
 
 - When one agent isn't enough: too many tools, too many instructions
@@ -356,10 +356,10 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 
 ---
 
-## Module 8 — MCP and Deployment
+## Module 8 — MCP
 
-### Episode 22 — MCP (Model Context Protocol)
-**Goal:** connect agents to tools and data in a standard way.
+### Episode 23 — MCP (Model Context Protocol) + Final Project
+**Goal:** connect agents to tools and data in a standard way, and finish the course with one project.
 
 - What MCP is and why it exists: one standard instead of a custom integration for every tool
 - **Servers, clients and hosts**; tools, resources and prompts
@@ -369,38 +369,9 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 - Security: only connecting servers you trust
 
 **Programs:** `mcp_server.py`, `mcp_agent.py`
+**Final project:** a movie booking MCP server (find shows, check seats, book tickets), used by your own agent and by Claude Desktop.
 
-### Episode 23 — Deploying an AI App
-**Goal:** put your app online so others can use it.
-
-- Turning a chain or agent into an API with **FastAPI**
-- A simple chat UI with **Streamlit**
-- Streaming answers to the UI
-- Keeping secrets safe in production (no keys in code)
-- Deploying on **AWS**, building on the Bedrock setup from Episode 8
-- Watching costs and setting limits
-
-**Programs:** `api.py`, `app.py`
-**Project:** the hospital RAG chatbot, live on the internet.
-
----
-
-## Module 9 — Capstone
-
-### Episode 24 — Capstone Project 1: A Full Agent App from Scratch
-**Goal:** use everything from the course in one real project.
-
-- Planning the app: what it does, which tools and data it needs
-- Building it step by step: RAG, tools, a LangGraph agent, memory and a UI
-- Testing it with real questions and fixing what breaks
-- Deploying it (Episode 23)
-
-### Episode 25 — Capstone Project 2, or AI Career Roadmap & What Next
-**Goal:** finish the course properly.
-
-- Either a second capstone project, or:
-- An **AI engineer career roadmap**: what to learn next, building a portfolio, and the projects worth showing
-- A recap of the whole course, and where to go from here
+This is the last episode of the course.
 
 ---
 
@@ -423,10 +394,8 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 | `sentence-transformers` | Local cross-encoder for re-ranking | 14 |
 | `langchain` v1 (`langchain.tools`, `langchain.messages`) | Tools and messages | 16 |
 | `langchain` v1 (`create_agent`, middleware) | Ready-made agents | 17 |
-| LangGraph (`langgraph`) | Agents as graphs | 18 |
-| `langgraph-checkpoint-sqlite` | Saving agent memory to disk | 19 |
-| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 22 |
-| FastAPI, Streamlit | Serving and UI for deployed apps | 23 |
+| LangGraph (`langgraph`) | Agents as graphs | 19 |
+| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 23 |
 
 **Not used in this course:** `langchain-community` (being sunset; integrations are moving to partner packages) and `langchain-classic` (legacy chains, retrievers and memory such as `ConversationBufferMemory`, `EnsembleRetriever`, `MultiQueryRetriever`, `create_history_aware_retriever`). `RunnableWithMessageHistory` is also deprecated in favour of LangGraph persistence.
 
