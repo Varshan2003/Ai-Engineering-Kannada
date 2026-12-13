@@ -261,7 +261,7 @@ print(len(state.values["messages"]))
 
 ### Limits of `InMemorySaver`
 
-- It lives in **RAM**: stop the program and every conversation is gone. To save to disk, use a database checkpointer like `SqliteSaver` (Episode 19).
+- It lives in **RAM**: stop the program and every conversation is gone. To save to disk, use a database checkpointer like `SqliteSaver` (from `langgraph-checkpoint-sqlite`).
 - The history **keeps growing**. Every message (including long Google results) is sent to the model on every turn, so long chats get slower and can go past the model's context window. Trimming or summarising old messages is covered with LangGraph.
 
 > This replaces the old `ConversationBufferMemory` and `RunnableWithMessageHistory`. In LangChain v1, memory = a checkpointer.
