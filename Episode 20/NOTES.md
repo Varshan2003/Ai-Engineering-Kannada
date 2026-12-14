@@ -63,7 +63,14 @@ class UserRequest(BaseModel):
     tickets: int = Field(description="Number of tickets, or 1 if not mentioned")
 ```
 
-`Literal` means the LLM must pick one of these two words. The examples in `SYSTEM_PROMPT` are few-shot prompting from [Episode 3](<../Episode 03/NOTES.md>).
+Two things guide the LLM:
+
+| Where | What it does |
+|-------|--------------|
+| `Literal[...]` in the form | **Limits** the choices: `intent` can only be one of these two words |
+| `SYSTEM_PROMPT` | **Explains** the choices, with few-shot examples from [Episode 3](<../Episode 03/NOTES.md>) |
+
+With only the prompt, the LLM could answer `"booking"`, and no node has that name.
 
 ### Step 3: The state
 
@@ -77,6 +84,30 @@ class UserRequest(BaseModel):
 | `show_tickets` | Lists every movie with its tickets left |
 | `book_ticket` | Checks the movie and the tickets left, then books |
 
+`book_ticket` checks everything first and books only at the end:
+
+```python
+def book_ticket(state: BookingState) -> dict:
+    movie = state.movie.title()                    # "the last monsoon" -> "The Last Monsoon"
+    if movie == "None":                            # 1. no movie in the sentence
+        return {"message": "Which movie? Example: Book 2 tickets for Starfall Odyssey"}
+    if movie not in SHOWS:                         # 2. we are not showing it
+        return {"message": f"Sorry, {movie} is not playing."}
+    if state.tickets < 1:                          # 3. 0 or a negative number
+        return {"message": "Please book at least 1 ticket."}
+    if state.tickets > SHOWS[movie]:               # 4. not enough tickets left
+        return {"message": f"Sorry, only {SHOWS[movie]} tickets left for {movie}."}
+
+    SHOWS[movie] -= state.tickets                  # all checks passed: book
+    return {"message": f"Booked {state.tickets} ticket(s) for {movie}!"}
+```
+
+Each `return` leaves the function, so if one check fails, the booking line never runs.
+
+The order matters. `SHOWS[movie]` gives an error if the movie is not in `SHOWS`, so check 2 must come before check 4.
+
+Why `"None"` with a capital N? The LLM writes `none` when there is no movie, and `.title()` turns it into `None`. It is ordinary text here, not Python's `None`.
+
 ### Step 5: The router
 
 ```python
@@ -84,7 +115,17 @@ def choose_action(state: BookingState) -> str:
     return state.intent
 ```
 
-The intents have the same names as the nodes, so the router just returns the intent.
+The LLM already made the decision, and the intents have the same names as the nodes, so the router just returns the intent.
+
+**Why write a function for one line?** When we build the graph, nobody has typed anything yet, so there is no intent. We give LangGraph a function it can call later, after `understand` has run.
+
+**A router is not a node:**
+
+| | Node (`book_ticket`) | Router (`choose_action`) |
+|---|---|---|
+| Job | Does the work | Picks the next node |
+| Returns | What changed in the state | The name of a node |
+| Added with | `add_node` | `add_conditional_edges` |
 
 ### Step 6: Connect everything
 
@@ -95,6 +136,8 @@ graph.add_edge("show_tickets", END)
 graph.add_edge("book_ticket", END)
 app = graph.compile()
 ```
+
+The list `["show_tickets", "book_ticket"]` is only the **possible** next nodes. `choose_action` returns one name, so only that one runs.
 
 ---
 
@@ -109,7 +152,7 @@ Booked 2 ticket(s) for Starfall Odyssey!
 1. `app.invoke({"request": request})` puts your sentence in the state.
 2. `understand` sends it to the LLM, which fills the form. The LLM's work is now over.
 3. `choose_action` returns `"book_ticket"`, so that node runs next.
-4. `book_ticket` sees that 10 tickets are left, takes away 2, and writes the `message`.
+4. `book_ticket` runs its four checks. All pass (10 tickets are left), so it takes away 2 and writes the `message`.
 5. The graph reaches `END` and the loop prints `message`.
 
 ### When it cannot book
@@ -130,4 +173,4 @@ The ticket counts go back to the start when you close the program.
 
 1. **Easy:** add your favourite movie to `SHOWS` and book it.
 2. **Medium:** add a price for each movie and show the total when booking.
-3. **Hard:** add a third action, `cancel_ticket`, with its own node.
+3. **Hard:** add a third action, `cancel_ticket`. You need to change the `Literal`, the prompt and the graph (its node and edges).
