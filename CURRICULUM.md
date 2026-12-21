@@ -36,8 +36,8 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 | 17 | Building an Agent with `create_agent()` | A hospital agent that looks up doctors and books appointments | ✅ Done |
 | 18 | LangGraph Theory | Why LangGraph, and the words it uses (no code) | ✅ Done |
 | 19 | LangGraph in Code | Your first graph, a router, and a chatbot that remembers | ✅ Done |
-| 20 | LangGraph Project: Movie Booking Agent | A booking flow you control, that asks before paying | Next |
-| 21 | Agentic RAG | An agent that decides when to search your documents | Planned |
+| 20 | LangGraph Project: Movie Booking Agent | A booking flow you control, that asks before paying | ✅ Done |
+| 21 | Agentic RAG | An agent that decides when to search your documents | Next |
 | 22 | Multi-Agent Systems | A team of agents that work together | Planned |
 | 23 | MCP (Model Context Protocol) + Final Project | Your own MCP server, used by an agent | Planned |
 
@@ -319,7 +319,7 @@ Programs: `01_first_graph.py`, `02_router.py`, `03_llm_integration_with_graph.py
 - A **router** with `add_conditional_edges`
 - An LLM chatbot with `MessagesState` and memory (checkpointer + `thread_id`)
 
-### Episode 20 — LangGraph Project: Movie Booking Agent
+### Episode 20 — LangGraph Project: Movie Booking Agent ✅
 📄 [Episode 20 notes](<Episode 20/NOTES.md>) · Programs: `01_movie_booking_agent.py`
 
 **Goal:** put Episodes 18 and 19 together in one real flow, and make the graph stop to ask a human.
