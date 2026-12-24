@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog team diagram</title>
+<meta name="claude:search" content="A diagram of a multi-agent blog team built with LangGraph: a supervisor hub sends work to a researcher, a writer, a reviewer and a human, and every worker reports back. It also shows one run with human-in-the-loop pauses and the moves the supervisor may pick at each stage. Clean green, pink and black teaching diagram, like a flowchart or architecture sketch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef7f2);--muted:light-dark(#4a4a4a,#a9c2b5);--green:#00a86b;--pink:#ffd6e0;--line:light-dark(#d9d9d9,#1d3a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:28px 16px 24px}
+main,header>div{max-width:1100px;margin:0 auto}
+main{padding:0 16px 48px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;max-width:62ch;font-size:17px}
+h2{font-size:24px;line-height:1.15;margin:40px 0 6px;font-weight:800}
+.lead{color:var(--muted);margin:0 0 16px;max-width:70ch}
+figure{margin:24px 0 0}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+.run{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;padding:0;list-style:none}
+.run li{padding:8px 12px;border:2px solid var(--ink);border-radius:8px;font-weight:600;font-size:15px}
+.run li.sup{background:var(--green);border-color:var(--green);color:#fff}
+.run li.pause{background:var(--pink);border-color:var(--pink);color:#04140d}
+.run li.you{border-style:dashed}
+.run li.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.run li.arrow{border:0;padding:0 2px;font-weight:400;color:var(--muted)}
+.moves{display:grid;gap:0;border-top:2px solid var(--ink)}
+.moves div{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.moves b{font-weight:600}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--green);color:#fff;font-size:14px;font-weight:600;margin:2px 4px 2px 0}
+.chip.h{background:var(--pink);color:#04140d}
+.chip.f{background:var(--ink);color:var(--bg)}
+.state{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.state div{border:2px solid var(--ink);border-radius:10px;padding:12px 14px}
+.state code{font-size:15px;font-weight:600}
+.state span{display:block;color:var(--muted);font-size:14px}
+@media(max-width:600px){.moves div{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>The blog team: one manager, four workers</h1>
+<p>Episode 21 · <code>01_blog_team.py</code>. The supervisor decides who works next, every worker reports back, and nothing is published until you say yes.</p>
+</div></header>
+
+<main>
+<figure>
+<svg viewBox="0 0 960 490" role="img" aria-label="Hub and spokes graph: START goes to the supervisor. The supervisor picks one of four workers: researcher, writer, reviewer or human. Every worker reports back to the supervisor. The supervisor goes to END only after the human says yes.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+<g font-family="Schibsted Grotesk, system-ui, sans-serif" fill="currentColor">
+<!-- START -->
+<rect x="430" y="16" width="100" height="36" rx="18" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="480" y="39" text-anchor="middle" font-size="14" font-weight="600">START</text>
+<line x1="480" y1="52" x2="480" y2="86" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+
+<!-- supervisor -->
+<rect x="350" y="90" width="260" height="92" rx="12" fill="#00a86b"/>
+<text x="480" y="126" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">supervisor</text>
+<text x="480" y="148" text-anchor="middle" font-size="13" fill="#fff">plain Python rules</text>
+<text x="480" y="166" text-anchor="middle" font-size="13" fill="#fff">read the shared state</text>
+
+<!-- END -->
+<line x1="610" y1="136" x2="776" y2="136" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="693" y="126" text-anchor="middle" font-size="12">finish</text>
+<text x="693" y="156" text-anchor="middle" font-size="12">only after your yes</text>
+<rect x="780" y="118" width="100" height="36" rx="18" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="830" y="141" text-anchor="middle" font-size="14" font-weight="600">END</text>
+
+<!-- forward bus -->
+<line x1="480" y1="182" x2="480" y2="232" stroke="currentColor" stroke-width="2"/>
+<line x1="125" y1="232" x2="845" y2="232" stroke="currentColor" stroke-width="2"/>
+<text x="492" y="215" font-size="12">picks one</text>
+<line x1="125" y1="232" x2="125" y2="294" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<line x1="365" y1="232" x2="365" y2="294" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<line x1="605" y1="232" x2="605" y2="294" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<line x1="845" y1="232" x2="845" y2="294" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+
+<!-- workers -->
+<rect x="30" y="298" width="190" height="120" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="125" y="328" text-anchor="middle" font-size="17" font-weight="800">researcher</text>
+<text x="125" y="350" text-anchor="middle" font-size="12">create_agent() + tool</text>
+<text x="125" y="368" text-anchor="middle" font-size="12">calls the Wikipedia API</text>
+<text x="125" y="398" text-anchor="middle" font-size="12" font-weight="600">writes: research</text>
+
+<rect x="270" y="298" width="190" height="120" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="365" y="328" text-anchor="middle" font-size="17" font-weight="800">writer</text>
+<text x="365" y="350" text-anchor="middle" font-size="12">LLM, no tools</text>
+<text x="365" y="368" text-anchor="middle" font-size="12">reads research + feedback</text>
+<text x="365" y="398" text-anchor="middle" font-size="12" font-weight="600">writes: draft, clears feedback</text>
+
+<rect x="510" y="298" width="190" height="120" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="605" y="328" text-anchor="middle" font-size="17" font-weight="800">reviewer</text>
+<text x="605" y="350" text-anchor="middle" font-size="12">LLM replies APPROVED</text>
+<text x="605" y="368" text-anchor="middle" font-size="12">or one line to fix</text>
+<text x="605" y="398" text-anchor="middle" font-size="12" font-weight="600">writes: approved, feedback</text>
+
+<rect x="750" y="298" width="190" height="120" rx="12" fill="#ffd6e0"/>
+<text x="845" y="328" text-anchor="middle" font-size="17" font-weight="800" fill="#04140d">human (you)</text>
+<text x="845" y="350" text-anchor="middle" font-size="12" fill="#04140d">interrupt() pauses here</text>
+<text x="845" y="368" text-anchor="middle" font-size="12" fill="#04140d">"yes" or what to change</text>
+<text x="845" y="398" text-anchor="middle" font-size="12" font-weight="600" fill="#04140d">writes: published</text>
+
+<!-- return bus -->
+<g stroke="currentColor" stroke-width="2" stroke-dasharray="6 5" fill="none">
+<line x1="125" y1="418" x2="125" y2="458"/>
+<line x1="365" y1="418" x2="365" y2="458"/>
+<line x1="605" y1="418" x2="605" y2="458"/>
+<line x1="845" y1="418" x2="845" y2="458"/>
+<polyline points="845,458 12,458 12,136 346,136" marker-end="url(#a)"/>
+</g>
+<text x="480" y="480" text-anchor="middle" font-size="12">every worker, including you, reports back to the supervisor</text>
+</g>
+</svg>
+<figcaption>Hub and spokes: only the supervisor has a conditional edge. Solid lines are the supervisor's pick, dashed lines are each worker reporting back.</figcaption>
+</figure>
+
+<h2>One run, with you in the loop</h2>
+<p class="lead">The graph pauses at <code>interrupt()</code> and saves its state with the checkpointer. <code>Command(resume=answer)</code> continues it from the same spot.</p>
+<ol class="run" aria-label="One run of the blog team">
+<li class="sup">supervisor</li><li class="arrow">→</li>
+<li>researcher</li><li class="arrow">→</li>
+<li class="sup">supervisor</li><li class="arrow">→</li>
+<li>writer</li><li class="arrow">→</li>
+<li class="sup">supervisor</li><li class="arrow">→</li>
+<li>reviewer</li><li class="arrow">→</li>
+<li class="sup">supervisor</li><li class="arrow">→</li>
+<li class="pause">human · paused</li><li class="arrow">→</li>
+<li class="you">you: "make it shorter"</li><li class="arrow">→</li>
+<li>writer</li><li class="arrow">→</li>
+<li>reviewer</li><li class="arrow">→</li>
+<li class="pause">human · paused</li><li class="arrow">→</li>
+<li class="you">you: "yes"</li><li class="arrow">→</li>
+<li class="done">finish · published</li>
+</ol>
+<figcaption>The supervisor runs between every step. After the first round it is left out here to keep the row short.</figcaption>
+
+<h2>The supervisor's rules</h2>
+<p class="lead">Plain Python, read from top to bottom like a manager reading the notebook. The first rule that matches decides who works next.</p>
+<div class="moves">
+<div><b>No research yet</b><span><span class="chip">researcher</span></span></div>
+<div><b>You said yes</b><span><span class="chip f">finish</span></span></div>
+<div><b>No draft yet, or someone asked for changes</b><span><span class="chip">writer</span></span></div>
+<div><b>Draft not approved yet</b><span><span class="chip">reviewer</span></span></div>
+<div><b>Reviewer approved</b><span><span class="chip h">human</span></span></div>
+</div>
+<figcaption>After <code>MAX_REVIEWS = 2</code> reviews, the reviewer stops checking and lets you decide, so the writer and the reviewer can't loop forever.</figcaption>
+
+<h2>The shared state: how agents talk</h2>
+<p class="lead">Agents never message each other. Each one reads and writes fields of <code>TeamState</code>.</p>
+<div class="state">
+<div><code>research</code><span>written by the researcher, read by the writer and reviewer</span></div>
+<div><code>draft</code><span>written by the writer, read by the reviewer and you</span></div>
+<div><code>feedback</code><span>written by the reviewer or you, read and then cleared by the writer</span></div>
+<div><code>approved</code><span>set by the reviewer; reset by the writer on every new draft</span></div>
+<div><code>published</code><span>set by you; the only way to reach finish</span></div>
+<div><code>reviews · next</code><span>the review counter, and the supervisor's pick</span></div>
+</div>
+</main>
+</body>
+</html>

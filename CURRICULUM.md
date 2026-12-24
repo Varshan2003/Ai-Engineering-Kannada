@@ -37,9 +37,8 @@ A beginner-friendly path from "what is AI?" to building RAG apps and AI agents. 
 | 18 | LangGraph Theory | Why LangGraph, and the words it uses (no code) | ✅ Done |
 | 19 | LangGraph in Code | Your first graph, a router, and a chatbot that remembers | ✅ Done |
 | 20 | LangGraph Project: Movie Booking Agent | A booking flow you control, that asks before paying | ✅ Done |
-| 21 | Agentic RAG | An agent that decides when to search your documents | Next |
-| 22 | Multi-Agent Systems | A team of agents that work together | Planned |
-| 23 | MCP (Model Context Protocol) + Final Project | Your own MCP server, used by an agent | Planned |
+| 21 | Multi-Agent Systems | A team of agents that work together | Next |
+| 22 | MCP Server Masterclass | The Episode 20 movie booking agent as an MCP server, used by an agent and by Claude Desktop | Planned |
 
 ---
 
@@ -258,7 +257,7 @@ Installing Ollama, `generate()` vs `chat()`, the `system` / `user` / `assistant`
 - Levels of autonomy: from a single tool call to fully autonomous agents
 - Real-world agents: coding assistants, customer support, research and browser agents
 - Where agents go wrong: infinite loops, wrong tools, high cost, prompt injection, and why humans stay in the loop
-- The road map for the rest of the course: tool calling → `create_agent()` → LangGraph → agentic RAG → multi-agent → MCP
+- The road map for the rest of the course: tool calling → `create_agent()` → LangGraph → multi-agent → MCP
 
 **Exercise:** pick a task you do every week and write it out as Thought → Action → Observation steps. Which tools would an agent need?
 
@@ -331,45 +330,36 @@ Programs: `01_first_graph.py`, `02_router.py`, `03_llm_integration_with_graph.py
 
 **Exercise:** add a payment retry loop with a limit of 3 attempts.
 
-### Episode 21 — Agentic RAG
-**Goal:** tie the RAG section to agents: an agent that decides *when* and *how* to search.
+### Episode 21 — Multi-Agent Systems
+📄 [Episode 21 notes](<Episode 21/NOTES.md>) · Programs: `01_blog_team.py`
 
-- Plain RAG vs agentic RAG: always searching vs searching only when needed
-- Giving the agent the Episode 12–14 retriever as a **tool**
-- **Grading** retrieved chunks and **rewriting the question** when they aren't relevant
-- Choosing between several sources: the hospital handbook, the web, or no search at all
-
-**Programs:** `agentic_rag.py`
-**Project:** a hospital assistant that answers from the handbook, and says so when it needs another source.
-
-### Episode 22 — Multi-Agent Systems
 **Goal:** split a big job between several specialised agents.
 
 - When one agent isn't enough: too many tools, too many instructions
 - The **supervisor** pattern: one agent hands work to the others
 - **Handoffs** between agents, and sharing state between them
+- **Human in the loop:** pausing the team with `interrupt()` for a human yes before publishing
 - Common patterns: researcher + writer, planner + workers
 - The costs: more LLM calls, more tokens, harder debugging
 
-**Programs:** `supervisor_agents.py`
-**Project:** a research team: one agent searches, one writes, one reviews.
+**Project:** a blog team: a supervisor sends work to a researcher (Wikipedia API), a writer and a reviewer, and nothing is published until a human says yes.
 
 ---
 
 ## Module 8 — MCP
 
-### Episode 23 — MCP (Model Context Protocol) + Final Project
-**Goal:** connect agents to tools and data in a standard way, and finish the course with one project.
+### Episode 22 — MCP Server Masterclass
+**Goal:** connect agents to tools and data in a standard way, and finish the course by turning the Episode 20 movie booking agent into an MCP server.
 
 - What MCP is and why it exists: one standard instead of a custom integration for every tool
-- **Servers, clients and hosts**; tools, resources and prompts
-- Writing your own MCP server in Python
-- Using MCP servers from a LangChain / LangGraph agent with `langchain-mcp-adapters`
-- Using MCP servers in apps like Claude Desktop and VS Code
-- Security: only connecting servers you trust
+- **Servers, clients and hosts**: the server is plain Python with no LLM inside, and the model lives in the client
+- **Tools:** `list_shows`, `book_tickets` and `cancel_booking`, built from the Episode 20 booking code
+- **Resources:** `shows://now-playing`, the current shows and seats as data
+- **Prompts:** a ready-made "booking assistant" prompt
+- Using the server from Claude Desktop, and from your own LangGraph agent with `langchain-mcp-adapters`
+- Security: only connecting servers you trust, and the host asking before it runs an action like a booking
 
-**Programs:** `mcp_server.py`, `mcp_agent.py`
-**Final project:** a movie booking MCP server (find shows, check seats, book tickets), used by your own agent and by Claude Desktop.
+**Final project:** the movie booking MCP server: one server, used by your own agent and by Claude Desktop.
 
 This is the last episode of the course.
 
@@ -395,7 +385,7 @@ This is the last episode of the course.
 | `langchain` v1 (`langchain.tools`, `langchain.messages`) | Tools and messages | 16 |
 | `langchain` v1 (`create_agent`, middleware) | Ready-made agents | 17 |
 | LangGraph (`langgraph`) | Agents as graphs | 19 |
-| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 23 |
+| MCP (`mcp`, `langchain-mcp-adapters`) | Connecting agents to tools | 22 |
 
 **Not used in this course:** `langchain-community` (being sunset; integrations are moving to partner packages) and `langchain-classic` (legacy chains, retrievers and memory such as `ConversationBufferMemory`, `EnsembleRetriever`, `MultiQueryRetriever`, `create_history_aware_retriever`). `RunnableWithMessageHistory` is also deprecated in favour of LangGraph persistence.
 
