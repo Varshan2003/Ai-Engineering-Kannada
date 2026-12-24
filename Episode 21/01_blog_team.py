@@ -1,26 +1,25 @@
 import httpx
 
-from typing import Literal
-
 from langchain.tools import tool
 from langchain.agents import create_agent
-from langchain.messages import SystemMessage, HumanMessage
+from langchain.messages import HumanMessage
 from langchain_ollama import ChatOllama
 from langgraph.graph import START, END, StateGraph
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import InMemorySaver
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-llm = ChatOllama(model="llama3.2", temperature=0)
+# num_predict stops every answer at 512 tokens, so a small model can never write forever
+llm = ChatOllama(model="llama3.2", temperature=0, num_predict=512)
 
-MAX_STEPS = 12       # safety limit: every step is an LLM call, and calls cost time and money
-MAX_REVISIONS = 2    # after 2 reviews without approval, the human decides
+MAX_REVIEWS = 2   # after 2 reviews, the reviewer lets you decide
+
+
+# ---------- 1. The tool: a live API ----------
 
 @tool
 def search_wikipedia(query: str) -> str:
     """Search Wikipedia and return short summaries of the top 2 pages, e.g. 'Mysore Palace'."""
-    if not query.strip():
-        return "Please give a search query."
     response = httpx.get(
         "https://en.wikipedia.org/w/api.php",
         params={"action": "query", "generator": "search", "gsrsearch": query, "gsrlimit": 2,
@@ -29,84 +28,118 @@ def search_wikipedia(query: str) -> str:
         timeout=10,
     )
     if response.status_code != 200:
-        return f"Wikipedia did not answer (status {response.status_code}). Try again in a minute."
+        return "Wikipedia did not answer. Try again in a minute."
     pages = response.json().get("query", {}).get("pages", {})
-    return "\n\n".join(f"[{page['title']}]\n{page['extract']}" for page in pages.values()) or "No results."
+    return "\n\n".join(page["extract"] for page in pages.values()) or "No results."
 
 
 # ---------- 2. The shared state: the team's notebook ----------
 
 class TeamState(BaseModel):
     topic: str
-    research: str = ""
-    draft: str = ""
-    feedback: str = ""
-    reviewed: bool = False        # has the reviewer seen the LATEST draft?
-    approved: bool = False        # did the reviewer approve it?
-    human_approved: bool = False  # did YOU approve it?
-    revisions: int = 0
-    steps: int = 0
-    next_agent: str = ""
+    research: str = ""        # the researcher writes this
+    draft: str = ""           # the writer writes this
+    feedback: str = ""        # the reviewer or you write this
+    approved: bool = False    # the reviewer says the draft is good
+    published: bool = False   # you said yes
+    reviews: int = 0
+    next: str = ""            # the supervisor writes who works next
 
 
 # ---------- 3. The workers ----------
 
-# Worker 1: the researcher, an agent with a tool (Episode 17), living inside one node
+# The researcher: an agent with a tool (Episode 17), inside one node
 researcher_agent = create_agent(
     model=llm,
     tools=[search_wikipedia],
-    system_prompt=(
-        "You are a researcher. ALWAYS call search_wikipedia first. "
-        "Then write 5 short bullet points of facts from the results. "
-        "Use only facts from the search results. No introduction, only the bullet points."
-    ),
+    system_prompt="You are a researcher. Call search_wikipedia, then write 5 short "
+                  "bullet points of facts from the results. Only the bullet points.",
 )
 
 def researcher(state: TeamState):
-    result = researcher_agent.invoke({"messages": [HumanMessage(f"Research this topic: {state.topic}")]})
+    result = researcher_agent.invoke({"messages": [HumanMessage(state.topic)]})
     return {"research": result["messages"][-1].content}
 
 
-# Worker 2: the writer, an LLM with one job and no tools
-WRITER_PROMPT = """You are a writer for a travel and culture blog.
-Write a short blog post of about 120 words, using ONLY the research notes.
-Give it a catchy title. Simple English, friendly tone.
-If there is feedback, fix every point in it."""
-
+# The writer: writes the post, or fixes it using the feedback
 def writer(state: TeamState):
-    task = f"Topic: {state.topic}\n\nResearch notes:\n{state.research}"
+    task = f"Write a blog post of about 120 words, with a title, using ONLY these facts:\n{state.research}"
     if state.feedback:
-        task += f"\n\nYour previous draft:\n{state.draft}\n\nFeedback:\n{state.feedback}"
-    draft = llm.invoke([SystemMessage(WRITER_PROMPT), HumanMessage(task)]).content
-    return {"draft": draft, "reviewed": False, "approved": False}
+        task += f"\n\nYour last draft:\n{state.draft}\n\nFix this: {state.feedback}"
+    draft = llm.invoke(task).content
+    return {"draft": draft, "feedback": "", "approved": False}
 
 
-# Worker 3: the reviewer, an LLM that fills a form
-class Review(BaseModel):
-    approved: bool = Field(description="true if the post is good enough to publish")
-    feedback: str = Field(description="What to fix, in 1-3 short points. Empty if approved.")
-
-REVIEWER_PROMPT = """You are a strict editor. Check the blog post against the research notes.
-Approve it only if ALL of these are true:
-- every fact in the post is in the research notes
-- it has a title
-- it is about 120 words (not more than 180)
-Otherwise, do not approve, and say exactly what to fix."""
-
+# The reviewer: replies APPROVED, or says what to fix
 def reviewer(state: TeamState):
-    task = f"Research notes:\n{state.research}\n\nBlog post:\n{state.draft}"
-    review = llm.with_structured_output(Review).invoke([SystemMessage(REVIEWER_PROMPT), HumanMessage(task)])
-    feedback = "" if review.approved else review.feedback
-    return {"reviewed": True, "approved": review.approved, "feedback": feedback,
-            "revisions": state.revisions + 1}
+    if state.reviews >= MAX_REVIEWS:
+        return {"approved": True}   # enough rounds: let the human decide
+
+    task = (f"Facts:\n{state.research}\n\nBlog post:\n{state.draft}\n\n"
+            "Is every fact in the post from the facts list, and is it about 120 words with a title? "
+            "If yes, reply only APPROVED. If not, say in one line what to fix.")
+    answer = llm.invoke(task).content
+    if "APPROVED" in answer.upper():
+        return {"approved": True, "reviews": state.reviews + 1}
+    return {"feedback": answer, "reviews": state.reviews + 1}
 
 
+# The human: YOU. interrupt() pauses the graph until you answer.
 def human(state: TeamState):
-    answer = interrupt({"draft": state.draft, "reviewer_feedback": state.feedback})
-    if answer.strip().lower() in ("yes", "y", "ok", "publish"):
-        return {"human_approved": True}
-    # Your feedback goes to the writer, and the team gets a fresh 2 tries
-    return {"feedback": f"The human editor says: {answer}", "reviewed": True, "approved": False,
-            "revisions": 0}
+    answer = interrupt(state.draft)
+    if answer.strip().lower() in ("yes", "y"):
+        return {"published": True}
+    return {"feedback": answer, "approved": False, "reviews": 0}
 
 
+# ---------- 4. The supervisor: decides who works next ----------
+
+def supervisor(state: TeamState):
+    if not state.research:
+        who = "researcher"
+    elif state.published:
+        who = "finish"
+    elif not state.draft or state.feedback:
+        who = "writer"        # no draft yet, or someone asked for changes
+    elif not state.approved:
+        who = "reviewer"
+    else:
+        who = "human"
+    print(f"   supervisor -> {who}")
+    return {"next": who}
+
+
+def route(state: TeamState):
+    return END if state.next == "finish" else state.next
+
+
+# ---------- 5. The graph: a hub and spokes ----------
+
+graph = StateGraph(TeamState)
+graph.add_node("supervisor", supervisor)
+graph.add_node("researcher", researcher)
+graph.add_node("writer", writer)
+graph.add_node("reviewer", reviewer)
+graph.add_node("human", human)
+
+graph.add_edge(START, "supervisor")
+graph.add_conditional_edges("supervisor", route, ["researcher", "writer", "reviewer", "human", END])
+for worker in ["researcher", "writer", "reviewer", "human"]:
+    graph.add_edge(worker, "supervisor")   # every worker reports back
+
+app = graph.compile(checkpointer=InMemorySaver())   # interrupt() needs a checkpointer
+
+
+# ---------- 6. Run the team ----------
+
+config = {"configurable": {"thread_id": "blog-1"}}
+topic = input("Topic (e.g. Mysore Palace): ")
+
+result = app.invoke({"topic": topic}, config=config)
+
+while "__interrupt__" in result:   # the graph is paused at the human node
+    print("\n" + result["__interrupt__"][0].value)
+    answer = input("\nPublish? Type 'yes', or what to change: ")
+    result = app.invoke(Command(resume=answer), config=config)
+
+print("\n✅ Published!")
