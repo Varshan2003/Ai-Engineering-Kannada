@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "movie-booking": {
+      "type": "stdio",
+      "command": "/Users/varshancr/Downloads/Ai-Engineering-Kannada/.venv/bin/python",
+      "args": ["/Users/varshancr/Downloads/Ai-Engineering-Kannada/Episode 22/01_movie_mcp_server.py"]
+    }
+  }
+}
